@@ -1,0 +1,9 @@
+{
+  "name": "worthwise-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WorthWise online: free public product research (store picker + picture search)",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20.0.0" },
+  "dependencies": { "@tavily/core": "1.1.0" }
+}

@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WorthWise — Is it worth buying?</title>
+<meta name="color-scheme" content="dark light">
+<style>
+:root{--bg:#070b0e;--bg2:#0d1418;--card:#0f181d;--card2:#142026;--field:#0a1115;--line:rgba(190,225,215,.11);--text:#f2f7f5;--muted:#9bb0ad;--soft:#6b807d;--g:#4be3b0;--g2:#1fbf8d;--gw:rgba(75,227,176,.12);--red:#ff7a85;--rw:rgba(255,122,133,.12);--amber:#f0bd6e;--r:18px;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body.light{--bg:#f5f8f7;--bg2:#eaf1ee;--card:#fff;--card2:#f1f6f4;--field:#f6faf8;--line:rgba(20,60,48,.13);--text:#10201c;--muted:#4f655f;--soft:#7a8d87;--g:#07895f;--g2:#067652;--gw:rgba(7,137,95,.10);--red:#c93544;--rw:rgba(201,53,68,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font-family:var(--font);color:var(--text);background:radial-gradient(900px 480px at 80% -10%,rgba(75,227,176,.10),transparent 60%),radial-gradient(700px 400px at 0% 0%,rgba(80,140,255,.06),transparent 60%),var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.shell{width:min(760px,100% - 32px);margin:0 auto;padding-bottom:60px}
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:800;font-size:1.15rem;letter-spacing:-.03em}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;color:#04281d;background:linear-gradient(135deg,#7bf0cb,#22c597)}.brand-mark svg{width:19px;height:19px}.brand span span{color:var(--g)}
+.top-actions{display:flex;align-items:center;gap:8px}
+.engine-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--line);border-radius:99px;font-size:.62rem;font-weight:800;letter-spacing:.06em;color:var(--muted);background:var(--card)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--amber)}.engine-pill.ready .status-dot{background:var(--g);box-shadow:0 0 8px var(--g)}.engine-pill.offline .status-dot{background:var(--red)}
+.theme-toggle{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--muted);background:var(--card)}.theme-toggle svg{width:17px;height:17px}
+/* hero */
+.hero{padding:34px 0 26px}
+.hero h1{margin:0 0 12px;font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.02;letter-spacing:-.055em;font-weight:850}.hero h1 em{font-style:normal;background:linear-gradient(120deg,#8bf5d3,#25c898);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;max-width:30rem;color:var(--muted);font-size:1.02rem}
+/* main card */
+.panel{padding:22px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(170deg,var(--card),var(--bg2));box-shadow:0 30px 60px -30px rgba(0,0,0,.55)}
+.panel-head{display:none}
+.step-label{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:.78rem;font-weight:800;letter-spacing:.02em}
+.step-label b{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--gw);color:var(--g);font-size:.72rem}
+.step-label i{font-style:normal;color:var(--soft);font-weight:600}
+.field{margin:0 0 22px}.field label{display:block;margin-bottom:7px;font-size:.78rem;font-weight:700;color:var(--muted)}.field small{display:block;margin-top:7px;color:var(--soft);font-size:.72rem}
+.input,.select,.textarea{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);outline:none;font-size:.95rem;transition:border-color .15s,box-shadow .15s}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px var(--gw)}.input::placeholder,.textarea::placeholder{color:var(--soft)}.textarea{min-height:100px;resize:vertical}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.money-wrap{position:relative}.money-wrap span{position:absolute;left:14px;top:13px;color:var(--soft)}.money-wrap .input{padding-left:28px}
+/* stores */
+.store-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.store-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:68px;padding:10px 4px;border:1px solid var(--line);border-radius:14px;background:var(--field);font-size:.8rem;font-weight:800;color:var(--muted);transition:.15s}
+.store-btn:hover{border-color:rgba(75,227,176,.4);color:var(--text)}.store-btn .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--soft)}
+.store-btn.active{border-color:var(--g);background:var(--gw);color:var(--g)}.store-btn.active .dot{background:var(--g);border-color:var(--g)}
+/* picture */
+.upload{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;padding:22px 16px;border:1.5px dashed rgba(75,227,176,.4);border-radius:18px;background:var(--gw);text-align:center;transition:.15s}
+.upload.drag{border-color:var(--g);background:rgba(75,227,176,.2)}.upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.upload-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:var(--card);color:var(--g)}.upload-icon svg{width:24px;height:24px}
+.upload strong{font-size:1rem}.upload p{margin:0;color:var(--muted);font-size:.8rem;max-width:26rem}.upload small{display:none}
+.camera-actions{display:flex;gap:10px;align-items:center;margin-top:10px}.camera-actions span{display:none}
+.preview-wrap{display:none;margin-top:12px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#000}.preview-wrap.show{display:block}
+.preview-img{display:block;width:100%;max-height:300px;object-fit:contain}.preview-meta{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;color:var(--muted);font-size:.74rem;background:var(--card)}
+.text-button{color:var(--g);font-weight:700;font-size:.78rem}
+.identified-note{display:none;margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--gw);border:1px solid rgba(75,227,176,.3);font-size:.82rem;color:var(--text)}.identified-note.show{display:block}
+/* buttons */
+.primary{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:14px 20px;border-radius:16px;color:#042a1f;background:linear-gradient(135deg,#86f3cf,#22c597);font-weight:850;font-size:1.05rem;letter-spacing:-.01em;box-shadow:0 14px 30px -10px rgba(34,197,151,.55);transition:transform .15s,filter .15s}
+.primary:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05)}.primary:disabled{opacity:.6;cursor:wait}
+.secondary{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--muted);font-size:.82rem;font-weight:700;transition:.15s}.secondary:hover{border-color:rgba(75,227,176,.4);color:var(--text)}
+.button-row{display:grid;gap:10px;margin-top:6px}.button-row .secondary{min-height:44px;background:transparent}
+.privacy{margin:14px 0 0;color:var(--soft);font-size:.7rem;line-height:1.5}
+.error{display:none;margin-top:14px;padding:12px 14px;border:1px solid rgba(255,122,133,.4);border-radius:12px;background:var(--rw);font-size:.84rem}.error.show{display:block}
+/* more options */
+details.more{margin:0 0 22px;border:1px solid var(--line);border-radius:14px;background:var(--field)}details.more summary{cursor:pointer;list-style:none;padding:13px 15px;font-size:.84rem;font-weight:700;color:var(--muted);display:flex;justify-content:space-between}details.more summary::-webkit-details-marker{display:none}details.more summary:after{content:"+";color:var(--g);font-size:1.1rem;line-height:1}details.more[open] summary:after{content:"–"}
+details.more .inner{padding:4px 15px 4px}
+/* focus pills */
+.lens-grid{display:flex;flex-wrap:wrap;gap:8px}
+.lens-card{padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:var(--field);color:var(--muted);font-size:.8rem;font-weight:700;transition:.15s}.lens-card.active{border-color:var(--g);background:var(--gw);color:var(--g)}
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 0}.how div{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.how b{display:block;color:var(--g);font-size:.7rem;letter-spacing:.1em}.how span{font-size:.82rem;color:var(--muted)}
+/* settings */
+.settings{margin-top:22px}.settings>summary{cursor:pointer;color:var(--soft);font-size:.8rem;font-weight:700;padding:10px 2px}
+.side-panel{padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-top:6px}.model-card-head{display:flex;justify-content:space-between;margin-bottom:10px;font-size:.85rem}.model-count{color:var(--g);font-size:.72rem;font-weight:800}
+.model-card label{display:block;margin-bottom:6px;font-size:.74rem;color:var(--muted)}.model-info,.model-install-note,.settings-help,.settings-status{color:var(--soft);font-size:.72rem;margin:8px 0 0}.model-card-actions{display:flex;gap:10px;align-items:center;margin-top:10px}.step{color:var(--soft);font-size:.72rem}
+.web-settings{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.web-settings summary{cursor:pointer;color:var(--muted);font-size:.82rem;font-weight:700}.web-settings p,.web-settings label{color:var(--muted);font-size:.74rem}.web-settings label{display:block;margin:10px 0 6px}.settings-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.web-settings a{color:var(--g)}
+/* progress */
+.progress-box{display:none;margin-top:18px;padding:18px;border:1px solid rgba(75,227,176,.3);border-radius:16px;background:var(--gw)}.progress-box.show{display:block}
+.progress-title{font-weight:800}.progress-timing{display:flex;justify-content:space-between;gap:10px;margin:10px 0;font-size:.8rem;color:var(--muted)}.progress-estimate span{display:block;font-size:.66rem}.progress-estimate strong{color:var(--text)}
+.progress-track{height:5px;border-radius:9px;background:var(--line);overflow:hidden}.progress-track span{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,var(--g2),var(--g));animation:slide 1.4s ease-in-out infinite}@keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}.progress-note{margin:12px 0 0;color:var(--muted);font-size:.74rem}
+/* questions */
+.question-panel{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.question-panel[hidden]{display:none}
+.question-panel .panel-head{display:flex;justify-content:space-between;margin-bottom:10px}.question-panel h3{margin:0;font-size:1rem}.question-intro{color:var(--muted);font-size:.82rem}
+.question-item{margin:16px 0}.question-item>label{display:block;font-weight:700;font-size:.9rem}.question-item small{display:block;color:var(--soft);font-size:.72rem;margin:3px 0 8px}
+.question-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.answer-choice{display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-size:.82rem;cursor:pointer}.answer-choice input{accent-color:var(--g)}.answer-choice.selected{border-color:var(--g);background:var(--gw)}
+.question-hint{display:none!important}.notice{padding:12px;border-radius:12px;background:var(--gw);font-size:.82rem}
+.buyer-brief{margin:16px 0}.buyer-brief-heading{display:flex;gap:10px;margin-bottom:8px}.buyer-brief-heading label{font-weight:700;font-size:.88rem}.buyer-brief-heading small{display:block;color:var(--soft);font-size:.72rem}.buyer-brief-icon{color:var(--g)}.brief-footer{display:flex;justify-content:space-between;gap:10px;margin-top:6px;color:var(--soft);font-size:.68rem}
+/* report */
+.report{display:none;margin-top:28px}.report.show{display:block}
+.report-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.report-head h3{margin:0;font-size:1.4rem;letter-spacing:-.04em}.report-actions{display:flex;gap:8px}
+.report-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;color:var(--soft);font-size:.7rem}.report-meta[hidden]{display:none}.report-meta strong{color:var(--muted)}
+.final-verdict{order:-1;margin:0 0 14px;padding:26px 20px;border:1px solid var(--line);border-radius:22px;text-align:center;background:var(--card)}.final-verdict small{color:var(--soft);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}.verdict-word{margin:6px 0;font-size:clamp(2rem,9vw,3rem);font-weight:900;letter-spacing:-.05em}.verdict-word.good{color:var(--g)}.verdict-word.bad{color:var(--red)}.final-verdict p{margin:0;color:var(--muted);font-size:.9rem}
+.report-top{display:grid;grid-template-columns:1fr 150px;gap:12px;margin-bottom:12px}
+.report-card{padding:18px;margin-bottom:12px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.report-card h4{margin:0 0 8px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g)}.report-card p{margin:0;color:var(--text);font-size:.92rem;line-height:1.6}.report-card ul{margin:0;padding-left:18px;color:var(--text);font-size:.9rem;line-height:1.6}.report-card li{margin-bottom:5px}
+.product-identity{font-size:1.15rem;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}.confidence{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:99px;background:var(--gw);color:var(--g);font-size:.7rem;font-weight:800}#photoObservations{color:var(--muted);font-size:.8rem}
+.score-card{display:flex;flex-direction:column;align-items:center;justify-content:center}.score-ring{--score-angle:0deg;width:96px;height:96px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--g) var(--score-angle),var(--line) 0)}.score-inner{width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:var(--card)}.score-number{font-size:1.5rem;font-weight:900;line-height:1}.score-denom{font-size:.6rem;color:var(--soft)}.score-caption{margin-top:8px;color:var(--muted);font-size:.68rem;text-align:center}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.report-grid .report-card{margin:0}.report-grid{margin-bottom:12px}
+.report-footnote{color:var(--soft);font-size:.72rem}.inline-cite{color:var(--g);font-size:.75em;font-weight:800;text-decoration:none;vertical-align:super}
+.history{margin-top:24px}.history summary{cursor:pointer;color:var(--soft);font-size:.8rem;font-weight:700}.history-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.82rem}.history-item span{color:var(--muted)}
+footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
+/* camera */
+.camera-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.75)}.camera-modal[hidden]{display:none}.camera-card{width:min(560px,100%);padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.camera-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.camera-video{width:100%;border-radius:14px;background:#000}.camera-controls{margin-top:12px}
+@media(max-width:560px){.shell{width:calc(100% - 24px)}.panel{padding:16px;border-radius:20px}.store-grid{grid-template-columns:repeat(3,1fr)}.engine-pill{display:none}.how{grid-template-columns:1fr}.two-col{grid-template-columns:1fr 1fr}.question-options{grid-template-columns:1fr}.report-top{grid-template-columns:1fr}.report-grid{grid-template-columns:1fr}.report-head{flex-direction:column;align-items:flex-start}.hero{padding-top:18px}}
+</style>
+</head>
+<body>
+<div class="shell" id="top">
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="WorthWise home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5.6c0 4.4-2.8 7.7-7 9.4-4.2-1.7-7-5-7-9.4V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Worth<span>Wise</span></span></a>
+    <div class="top-actions">
+      <span class="engine-pill" id="engineStatus"><i class="status-dot"></i><span id="engineText">CHECKING</span></span>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Is it <em>worth</em> buying?</h1>
+      <p>Pick a store, snap the product, get a straight answer.</p>
+    </section>
+
+    <section id="analyze">
+      <div class="panel">
+        <form id="purchaseForm">
+          <div class="field">
+            <p class="step-label"><b>1</b> Pick your store <i>optional</i></p>
+            <div class="store-grid" id="storeGrid" role="radiogroup" aria-label="Choose a store"></div>
+            <small id="storeNote">Pick one and WorthWise researches that store only.</small>
+          </div>
+
+          <div class="field">
+            <p class="step-label"><b>2</b> Take a picture of the product</p>
+            <div class="upload" id="dropZone">
+              <input id="photoInput" type="file" accept="image/*" capture="environment" aria-label="Take a photo or choose a product photo">
+              <span class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+              <strong>Drop a screenshot or take a photo</strong>
+              <p>Screenshot the product page in the store. We read the name and price for you.</p>
+              <small>JPG, PNG or WEBP</small>
+            </div>
+            <div class="camera-actions"><button class="secondary" id="openCamera" type="button">Use laptop camera</button><span></span></div>
+            <div class="identified-note" id="identifiedNote" role="status"></div>
+            <div class="preview-wrap" id="previewWrap"><img class="preview-img" id="previewImg" alt="Your selected product photo"><div class="preview-meta"><span id="photoName">Photo selected</span><button class="text-button" id="removePhoto" type="button">Remove</button></div></div>
+          </div>
+
+          <details class="more">
+            <summary>No picture? Type it or add details</summary>
+            <div class="inner">
+              <div class="field" style="margin-top:12px"><label for="productName">Product name or model</label><input class="input" id="productName" name="productName" placeholder="e.g. Lenovo LOQ 15IRX9"></div>
+              <div class="field"><label for="productUrl">Product page link</label><input class="input" id="productUrl" name="productUrl" type="url" placeholder="https://..."></div>
+              <div class="two-col">
+                <div class="field"><label for="price">Price you found</label><div class="money-wrap"><span>$</span><input class="input" id="price" name="price" type="number" min="0" step="0.01" placeholder="199"></div></div>
+                <div class="field"><label for="budget">Your max budget</label><div class="money-wrap"><span>$</span><input class="input" id="budget" name="budget" type="number" min="0" step="0.01" placeholder="250"></div></div>
+              </div>
+              <div class="two-col">
+                <div class="field"><label for="condition">Condition</label><select class="select" id="condition" name="condition"><option value="New">New</option><option value="Used">Used</option><option value="Refurbished">Refurbished</option><option value="Not sure" selected>Not sure</option></select></div>
+                <div class="field"><label for="currency">Currency</label><select class="select" id="currency" name="currency"><option value="USD" selected>USD ($)</option><option value="CAD">CAD ($)</option><option value="GBP">GBP (£)</option><option value="EUR">EUR (€)</option><option value="INR">INR (₹)</option><option value="Other">Other</option></select></div>
+              </div>
+              <div class="field"><label for="marketRegion">Country</label><input class="input" id="marketRegion" name="marketRegion" value="United States"></div>
+              <div class="field"><label>What matters most?</label>
+                <div class="lens-grid">
+                  <button class="lens-card active" type="button" data-lens="verdict" aria-pressed="true">Is it worth it?</button>
+                  <button class="lens-card" type="button" data-lens="alternatives" aria-pressed="false">Better alternatives</button>
+                  <button class="lens-card" type="button" data-lens="owners" aria-pressed="false">What owners say</button>
+                  <button class="lens-card" type="button" data-lens="value" aria-pressed="false">Is the price fair?</button>
+                </div>
+                <small>Focus: <strong id="activeLensLabel">Full product verdict</strong></small>
+              </div>
+            </div>
+          </details>
+
+          <div class="button-row"><button class="primary" id="analyzeButton" type="submit">Research this product <span aria-hidden="true">→</span></button><button class="secondary" id="personalizeButton" type="button">Personalize first (optional)</button></div>
+          <p class="privacy">Product, store and link go to free web search. Pictures and notes are sent to a free AI service to write your report. Don't include personal details.</p>
+          <div class="error" id="formError" role="alert"></div>
+        </form>
+
+        <section class="question-panel" id="questionPanel" hidden>
+          <div class="panel-head"><h3>Quick questions</h3><span class="step">Optional</span></div>
+          <p class="question-intro" id="readinessNote">Answer what you like, or skip.</p>
+          <div id="questionFields"></div>
+          <div class="buyer-brief">
+            <div class="buyer-brief-heading"><span class="buyer-brief-icon" aria-hidden="true">✦</span><div><label for="buyerStatement">What matters most to you?</label><small>Optional. Say it in your own words.</small></div></div>
+            <textarea class="textarea buyer-statement" id="buyerStatement" placeholder="e.g. Plays Fortnite smoothly, lasts 4–5 years, no extras I won't use."></textarea>
+            <div class="brief-footer"><span></span><span id="briefCount">0 characters</span></div>
+          </div>
+          <div class="button-row"><button class="primary" id="runResearchButton" type="button">Research and decide <span aria-hidden="true">→</span></button><button class="secondary" id="skipQuestionsButton" type="button">Skip</button></div>
+          <div class="error" id="questionError" role="alert"></div>
+        </section>
+
+        <div class="progress-box" id="progressBox" aria-live="polite">
+          <div class="progress-title" id="progressTitle">WorthWise is working</div>
+          <div class="progress-timing"><div class="progress-estimate"><span>Estimated</span><strong id="progressEstimate">Often 2–5 minutes</strong></div><div class="progress-elapsed" id="progressElapsed">Elapsed: 0:00</div></div>
+          <div class="progress-track" aria-hidden="true"><span></span></div>
+          <p class="progress-note" id="progressNote">Keep this page open.</p>
+        </div>
+      </div>
+
+      <div class="how"><div><b>01</b><span>Pick a store</span></div><div><b>02</b><span>Snap the product</span></div><div><b>03</b><span>Get your verdict</span></div></div>
+
+      <section class="report" id="report" aria-live="polite">
+        <div class="report-head"><h3>Your report</h3><div class="report-actions"><button class="secondary" id="copyReport" type="button">Copy</button><button class="secondary" id="newReview" type="button">New</button></div></div>
+        <div class="report-meta" id="reportTiming" hidden aria-live="polite"></div>
+        <div class="final-verdict"><small>Final verdict</small><div class="verdict-word" id="verdictWord">—</div><p id="verdictReason"></p></div>
+        <div class="report-top">
+          <article class="report-card"><h4>Product</h4><div class="product-identity" id="identifiedProduct"></div><p id="photoObservations"></p><span class="confidence" id="confidence">Confidence</span></article>
+          <article class="report-card score-card"><div class="score-ring" id="scoreRing"><div class="score-inner"><span class="score-number" id="scoreNumber">--</span><span class="score-denom">/ 100</span></div></div><div class="score-caption">Fit score</div></article>
+        </div>
+        <article class="report-card"><h4>Overview</h4><p id="overviewText"></p></article>
+        <article class="report-card"><h4>Key information</h4><ul id="keyInfoList"></ul></article>
+        <div class="report-grid">
+          <article class="report-card"><h4>✦ Customers like</h4><ul id="customerGoodList"></ul></article>
+          <article class="report-card"><h4>△ Customers complain</h4><ul id="customerBadList"></ul></article>
+        </div>
+        <article class="report-card"><h4>Customer feedback</h4><p id="customerSummary"></p></article>
+        <article class="report-card"><h4>Price check</h4><p id="priceResearch"></p></article>
+        <div class="report-grid">
+          <article class="report-card"><h4>✦ The good</h4><ul id="goodList"></ul></article>
+          <article class="report-card"><h4>△ Watch-outs</h4><ul id="badList"></ul></article>
+        </div>
+        <article class="report-card"><h4>Your budget</h4><p id="budgetAnalysis"></p></article>
+        <article class="report-card"><h4>Does it fit you?</h4><p id="fitAnalysis"></p></article>
+        <article class="report-card"><h4>Compare with</h4><ul id="alternativesList"></ul></article>
+        <article class="report-card"><h4>Check before you buy</h4><ul id="checkList"></ul></article>
+        <article class="report-card"><h4>Evidence limits</h4><p id="evidenceLimits"></p></article>
+        <p class="report-footnote">Numbered links open the sources. WorthWise summarizes what it could access; it can miss reviews and listings change.</p>
+      </section>
+
+      <details class="history" id="historyDetails"><summary>Recent reports</summary><div class="history-list" id="historyList"><span style="color:var(--soft);font-size:.8rem">No saved reports yet.</span></div></details>
+
+      
+    </section>
+  </main>
+  <footer>© WorthWise · Independent buying intelligence</footer>
+</div>
+
+<div class="camera-modal" id="cameraModal" hidden role="dialog" aria-modal="true" aria-label="Take a product photo">
+  <div class="camera-card"><div class="camera-head"><strong>Take a product photo</strong><button class="secondary" id="closeCamera" type="button">Close</button></div><video class="camera-video" id="cameraVideo" autoplay playsinline></video><div class="camera-controls"><button class="primary" id="capturePhoto" type="button">Capture photo</button></div></div>
+</div>
+
+<script>
+
+    const $ = (id) => document.getElementById(id);
+    let selectedImage = null;
+    let latestReport = null;
+    let latestInputs = null;
+    let cameraStream = null;
+    let buyerQuestions = [];
+    let researchSources = [];
+    let progressTimer = null;
+    let progressStartedAt = 0;
+
+    function escapeText(value) { return String(value ?? ''); }
+    function setEngine(state, label) {
+      const pill = $('engineStatus');
+      pill.classList.remove('ready', 'offline');
+      if (state === 'ready') pill.classList.add('ready');
+      if (state === 'offline') pill.classList.add('offline');
+      $('engineText').textContent = label;
+    }
+
+    try {
+      if (localStorage.getItem('worthwise-theme') === 'light') document.body.classList.add('light');
+    } catch {}
+    $('themeToggle').setAttribute('aria-label', document.body.classList.contains('light') ? 'Switch to dark mode' : 'Switch to light mode');
+    $('themeToggle').addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const light = document.body.classList.contains('light');
+      $('themeToggle').setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+      try { localStorage.setItem('worthwise-theme', light ? 'light' : 'dark'); } catch {}
+    });
+
+    document.querySelectorAll('#priorities .choice').forEach(button => {
+      button.addEventListener('click', () => {
+        button.classList.toggle('active');
+        button.setAttribute('aria-pressed', button.classList.contains('active') ? 'true' : 'false');
+      });
+    });
+
+    let selectedStore = '';
+    const STORE_LIST = [['walmart','Walmart'],['amazon','Amazon'],['bestbuy','Best Buy'],['target','Target'],['costco','Costco']];
+    function renderStores() {
+      const grid = $('storeGrid'); grid.replaceChildren();
+      STORE_LIST.forEach(([id, name]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'store-btn' + (selectedStore === id ? ' active' : '');
+        b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', selectedStore === id ? 'true' : 'false');
+        const dot = document.createElement('span'); dot.className = 'dot'; const label = document.createElement('span'); label.textContent = name;
+        b.append(dot, label);
+        b.addEventListener('click', () => {
+          selectedStore = selectedStore === id ? '' : id;
+          try { localStorage.setItem('worthwise-store', selectedStore); } catch {}
+          $('storeNote').textContent = selectedStore ? `Researching inside ${name} only: its listing, price and customer reviews.` : 'No store chosen: WorthWise will search the whole web.';
+          renderStores();
+        });
+        grid.appendChild(b);
+      });
+    }
+    try { selectedStore = localStorage.getItem('worthwise-store') || ''; } catch {}
+    renderStores();
+
+    const LENS_CONFIG = {
+      verdict: { label: 'Full product verdict', purpose: 'Give me a complete, balanced product evaluation. Explain whether this exact product is worth buying for my needs, including its strengths, weaknesses, price and alternatives.' },
+      alternatives: { label: 'Find better alternatives', purpose: 'Give extra attention to credible competing products and better alternatives. Compare their meaningful advantages, disadvantages and value against this product. Do not invent alternatives or prices.' },
+      owners: { label: 'Customer and owner intelligence', purpose: 'Give extra attention to real-world owner feedback: recurring positive experiences, repeated complaints, reliability concerns and long-term ownership issues. Distinguish sourced patterns from isolated comments.' },
+      value: { label: 'Price and value analysis', purpose: 'Give extra attention to price fairness, value for money, comparable listings, important discounts and whether it may be better to wait. Do not claim a price is current unless a source supports it.' }
+    };
+    window.worthwiseLensPurpose = LENS_CONFIG.verdict.purpose;
+    document.querySelectorAll('.lens-card').forEach(card => card.addEventListener('click', () => {
+      const config = LENS_CONFIG[card.dataset.lens] || LENS_CONFIG.verdict;
+      window.worthwiseLensPurpose = config.purpose;
+      if (latestInputs) latestInputs.purpose = config.purpose;
+      document.querySelectorAll('.lens-card').forEach(item => { const active = item === card; item.classList.toggle('active', active); item.setAttribute('aria-pressed', active ? 'true' : 'false'); });
+      const label = document.getElementById('activeLensLabel'); if (label) label.textContent = config.label;
+      const note = document.getElementById('lensSelectionNote'); if (note) note.textContent = `Research focus: ${config.label}. You can still describe your own needs below.`;
+    }));
+
+    const MODEL_DETAILS = {
+      'qwen2.5:3b': { label: 'Qwen 2.5 · 3B — Balanced', info: 'Recommended starting point. Balanced quality and resource use for complete purchase reports.' },
+      'qwen2.5:1.5b': { label: 'Qwen 2.5 · 1.5B — Fast', info: 'Smaller model that may respond faster on a CPU. Its reasoning and report detail may be weaker.' },
+      'gemma3:1b': { label: 'Gemma 3 · 1B — Lightweight', info: 'Lightest option. Useful for simple summaries, but may struggle with complex comparisons or structured reports.' },
+      'llama3.2': { label: 'Llama 3.2 · 3B — Alternative', info: 'An alternative 3B text model. Quality and speed can differ from Qwen on your laptop.' },
+      'qwen3:4b-instruct': { label: 'Qwen 3 · 4B Instruct — Advanced', info: 'Newer instruction-focused model for deeper product analysis. It uses more memory and may be slower on CPU.' },
+      'phi4-mini': { label: 'Phi-4 Mini · 3.8B — Reasoning', info: 'Compact model for structured reasoning and clear trade-offs. Performance depends on your laptop.' },
+      'deepseek-r1:1.5b': { label: 'DeepSeek R1 · 1.5B — Reasoning', info: 'Small reasoning-focused model. Good as a second opinion, but check evidence and structured output carefully.' }
+    };
+
+    function populateModelPicker(health) {
+      const select = $('aiModelSelect');
+      if (!select) return;
+      const models = Array.isArray(health.availableTextModels) ? health.availableTextModels : [];
+      const previous = (() => { try { return localStorage.getItem('worthwise-model') || select.value; } catch { return select.value; } })();
+      select.replaceChildren();
+      if (!models.length) {
+        const option = document.createElement('option'); option.value = ''; option.textContent = 'No supported text model installed'; select.appendChild(option);
+        select.disabled = true;
+        $('modelCount').textContent = '0 installed';
+        $('aiModelInfo').textContent = 'Open Ollama and install a supported model before analyzing a purchase.';
+        return;
+      }
+      select.disabled = false;
+      models.forEach(model => {
+        const details = MODEL_DETAILS[model.id] || { label: model.id, info: 'Installed local text model.' };
+        const option = document.createElement('option'); option.value = model.id; option.textContent = details.label; select.appendChild(option);
+      });
+      const chosen = models.some(model => model.id === previous) ? previous :
+        (models.some(model => model.id === 'qwen2.5:3b') ? 'qwen2.5:3b' : models[0].id);
+      select.value = chosen;
+      $('modelCount').textContent = `${models.length} installed`;
+      $('aiModelInfo').textContent = MODEL_DETAILS[chosen]?.info || 'Installed local text model.';
+      select.onchange = () => {
+        const info = MODEL_DETAILS[select.value];
+        $('aiModelInfo').textContent = info ? info.info : 'Installed local text model.';
+        try { localStorage.setItem('worthwise-model', select.value); } catch {}
+      };
+      try { localStorage.setItem('worthwise-model', select.value); } catch {}
+    }
+
+    async function checkHealth() {
+      try {
+        const health = await (await fetch('/api/health')).json();
+        if (health.anyTextModelReady) setEngine('ready', `FREE · ${Math.max(0, (health.dailyLimitPerVisitor || 0) - (health.usedToday || 0))} REPORTS LEFT TODAY`);
+        else setEngine('offline', 'AI NOT SET UP');
+      } catch { setEngine('offline', 'OFFLINE'); }
+    }
+    $('refreshModels')?.addEventListener('click', checkHealth);
+    checkHealth();
+
+    function formatBytes(bytes) {
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+    function fileToCompressedDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) return reject(new Error('Please choose an image file.'));
+                const reader = new FileReader();
+        reader.onerror = () => reject(new Error('The photo could not be read. Please try another one.'));
+        reader.onload = () => {
+          const image = new Image();
+          image.onerror = () => reject(new Error('The selected file is not a readable image.'));
+          image.onload = () => {
+            const max = 960;
+            const scale = Math.min(1, max / Math.max(image.width, image.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          image.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    $('photoInput').addEventListener('change', async (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        selectedImage = await fileToCompressedDataUrl(file);
+        $('previewImg').src = selectedImage;
+        $('photoName').textContent = `${file.name} · ${formatBytes(file.size)}`;
+        $('previewWrap').classList.add('show');
+        $('formError').classList.remove('show');
+      } catch (error) {
+        selectedImage = null;
+        showError(error.message);
+      }
+    });
+    $('removePhoto').addEventListener('click', () => {
+      selectedImage = null;
+      $('photoInput').value = '';
+      $('previewImg').removeAttribute('src');
+      $('previewWrap').classList.remove('show');
+    });
+
+    function closeCamera() {
+      if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+      $('cameraVideo').srcObject = null;
+      $('cameraModal').hidden = true;
+    }
+    $('openCamera').addEventListener('click', async () => {
+      $('formError').classList.remove('show');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError('Camera access is not available in this browser. Use Add a product photo to choose an image file instead.');
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        $('cameraVideo').srcObject = cameraStream;
+        $('cameraModal').hidden = false;
+      } catch (error) {
+        showError('The camera could not be opened. Check browser camera permission, or choose a saved photo instead.');
+      }
+    });
+    $('closeCamera').addEventListener('click', closeCamera);
+    $('capturePhoto').addEventListener('click', () => {
+      const video = $('cameraVideo');
+      if (!video.videoWidth || !video.videoHeight) { showError('The camera is not ready yet. Try again in a moment.'); return; }
+      const max = 960; const scale = Math.min(1, max / Math.max(video.videoWidth, video.videoHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      selectedImage = canvas.toDataURL('image/jpeg', .72);
+      $('previewImg').src = selectedImage;
+      $('photoName').textContent = 'Photo captured with your camera';
+      $('previewWrap').classList.add('show');
+      closeCamera();
+    });
+    $('cameraModal').addEventListener('click', event => { if (event.target === $('cameraModal')) closeCamera(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('cameraModal').hidden) closeCamera(); });
+
+    const dropZone = $('dropZone');
+    ['dragenter','dragover'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); dropZone.classList.add('drag'); }));
+    ['dragleave','drop'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); dropZone.classList.remove('drag'); }));
+    dropZone.addEventListener('drop', event => {
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (!file) return;
+      const transfer = new DataTransfer(); transfer.items.add(file); $('photoInput').files = transfer.files;
+      $('photoInput').dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    function showError(message) { $('formError').textContent = message; $('formError').classList.add('show'); }
+    function showQuestionError(message) { $('questionError').textContent = message; $('questionError').classList.add('show'); }
+    function parseReport(text) {
+      try { return JSON.parse(text); } catch {}
+      const start = text.indexOf('{'); const end = text.lastIndexOf('}');
+      if (start >= 0 && end > start) return JSON.parse(text.slice(start, end + 1));
+      throw new Error('The AI response could not be read. Please try again with a clearer product photo.');
+    }
+    function appendCitedText(element, value) {
+      const text = escapeText(value || 'The AI did not provide this detail.');
+      const pattern = /\[(\d+)\]/g;
+      let cursor = 0;
+      let match;
+      while ((match = pattern.exec(text)) !== null) {
+        if (match.index > cursor) element.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+        const citationId = Number(match[1]);
+        const source = researchSources.find(item => Number(item.id) === citationId);
+        if (source) {
+          let url;
+          try { url = new URL(source.url); } catch { url = null; }
+          if (url && ['http:', 'https:'].includes(url.protocol)) {
+            const link = document.createElement('a');
+            link.className = 'inline-cite'; link.href = url.href; link.target = '_blank';
+            link.rel = 'noopener noreferrer'; link.textContent = `[${citationId}]`;
+            link.title = `Open supporting research: ${source.title || source.domain || url.hostname}`;
+            element.appendChild(link);
+          } else element.appendChild(document.createTextNode(match[0]));
+        } else element.appendChild(document.createTextNode(match[0]));
+        cursor = pattern.lastIndex;
+      }
+      if (cursor < text.length) element.appendChild(document.createTextNode(text.slice(cursor)));
+    }
+    function putText(id, value) { $(id).textContent = escapeText(value || 'The AI did not provide this detail.'); }
+    function putCitedText(id, value) { const element = $(id); element.replaceChildren(); appendCitedText(element, value); }
+    function putList(id, values) {
+      const list = $(id); list.replaceChildren();
+      const items = Array.isArray(values) ? values : [];
+      if (!items.length) { const li = document.createElement('li'); li.textContent = 'No specific details were provided.'; list.appendChild(li); return; }
+      items.forEach(value => { const li = document.createElement('li'); li.textContent = escapeText(value); list.appendChild(li); });
+    }
+    function putCitedList(id, values) {
+      const list = $(id); list.replaceChildren();
+      const items = Array.isArray(values) ? values : [];
+      if (!items.length) { const li = document.createElement('li'); li.textContent = 'No specific details were provided.'; list.appendChild(li); return; }
+      items.forEach(value => { const li = document.createElement('li'); appendCitedText(li, value); list.appendChild(li); });
+    }
+    function formatElapsed(milliseconds) {
+      const seconds = Math.max(0, Math.floor(milliseconds / 1000));
+      return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+    function showProgress(stage = 'research') {
+      $('progressBox').classList.add('show');
+      progressStartedAt = Date.now();
+      const isPrep = stage === 'questions';
+      $('progressTitle').textContent = isPrep
+        ? 'WorthWise is preparing your follow-up questions'
+        : 'WorthWise is researching your purchase';
+      $('progressEstimate').textContent = isPrep ? 'Usually under 30 seconds' : 'Usually 1–2 minutes';
+      $('progressElapsed').textContent = 'Elapsed: 0:00';
+      $('progressNote').textContent = isPrep
+        ? 'Getting your questions ready.'
+        : 'Searching the store and writing your report. Keep this page open.';
+      if (progressTimer) clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        const elapsed = Date.now() - progressStartedAt;
+        $('progressElapsed').textContent = `Elapsed: ${formatElapsed(elapsed)}`;
+        if (isPrep && elapsed >= 60000) {
+          $('progressEstimate').textContent = 'Taking longer than usual';
+          $('progressNote').textContent = 'Still preparing your questions. Keep this page open.';
+        } else if (!isPrep && elapsed >= 150000) {
+          $('progressEstimate').textContent = 'Taking longer than usual';
+          $('progressNote').textContent = 'Still working. The free AI can be slow when it is busy. Keep this page open.';
+        }
+      }, 1000);
+      $('progressBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function stopProgress() {
+      if (progressTimer) clearInterval(progressTimer);
+      progressTimer = null; progressStartedAt = 0;
+      $('progressBox').classList.remove('show');
+    }
+    function normalizeVerdict(value) { return String(value || '').toUpperCase().includes('WORTH IT') && !String(value || '').toUpperCase().includes('NOT') ? 'WORTH IT' : 'NOT WORTH IT'; }
+    function renderReport(report, research = {}, timings = {}) {
+      researchSources = Array.isArray(research.sources) ? research.sources : [];
+      const score = Math.max(0, Math.min(100, Number(report.rating) || 0));
+      const verdict = normalizeVerdict(report.verdict);
+      const timingParts = [];
+      const seconds = value => `${Math.max(0, Math.round(Number(value || 0) / 1000))}s`;
+      if (timings.webResearchMs) timingParts.push(`Web research <strong>${seconds(timings.webResearchMs)}</strong>`);
+      if (timings.productSummaryMs) timingParts.push(`Product summary <strong>${seconds(timings.productSummaryMs)}</strong>`);
+      if (timings.buyerFitMs) timingParts.push(`Buyer fit <strong>${seconds(timings.buyerFitMs)}</strong>`);
+      if (timings.totalMs) timingParts.unshift(`Completed in <strong>${seconds(timings.totalMs)}</strong>`);
+      if (timings.modelLabel) timingParts.push(`AI model <strong>${escapeText(timings.modelLabel)}</strong>`);
+      $('reportTiming').innerHTML = timingParts.join('<span aria-hidden="true">•</span>');
+      $('reportTiming').hidden = !timingParts.length;
+      putText('identifiedProduct', report.product_identification || 'Product could not be confidently identified');
+      putText('photoObservations', Array.isArray(report.photo_observations) ? report.photo_observations.join(' ') : (report.photo_observations || 'Product research is based on the exact model, store details and web sources. A photo is optional.'));
+      putText('confidence', `Evidence confidence: ${report.confidence || 'Low'}`);
+      putCitedText('overviewText', report.overview);
+      putCitedList('keyInfoList', report.key_information);
+      putCitedList('customerGoodList', report.customer_feedback_positive);
+      putCitedList('customerBadList', report.customer_feedback_negative);
+      putCitedText('customerSummary', report.customer_feedback_summary);
+      putCitedText('priceResearch', report.price_research);
+      putCitedList('alternativesList', report.alternatives);
+      putCitedText('evidenceLimits', report.evidence_limits);
+      putCitedText('budgetAnalysis', report.budget_analysis);
+      putCitedText('fitAnalysis', report.fit_analysis);
+      putCitedText('verdictReason', report.verdict_reason);
+      putCitedList('goodList', report.good);
+      putCitedList('badList', report.bad);
+      putCitedList('checkList', report.what_to_check);
+      $('scoreNumber').textContent = score;
+      $('scoreRing').style.setProperty('--score-angle', `${score * 3.6}deg`);
+      $('verdictWord').textContent = verdict;
+      $('verdictWord').className = `verdict-word ${verdict === 'WORTH IT' ? 'good' : 'bad'}`;
+      $('report').classList.add('show');
+      $('report').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      latestReport = { ...report, rating: score, verdict, createdAt: new Date().toISOString(), inputs: latestInputs };
+      saveHistory(latestReport);
+    }
+    function saveHistory(report) {
+      try {
+        const old = JSON.parse(localStorage.getItem('worthwise-local-history') || '[]');
+        const item = { product: report.product_identification || report.inputs?.productName || 'Product review', rating: report.rating, verdict: report.verdict, createdAt: report.createdAt, report };
+        const next = [item, ...old].slice(0, 500);
+        localStorage.setItem('worthwise-local-history', JSON.stringify(next));
+        renderHistory();
+      } catch { /* Local history is optional if browser storage is unavailable. */ }
+    }
+    function renderHistory() {
+      const list = $('historyList'); list.replaceChildren();
+      try {
+        const old = JSON.parse(localStorage.getItem('worthwise-local-history') || '[]');
+        if (!old.length) { list.textContent = 'No saved reports yet.'; return; }
+        old.forEach(item => {
+          const row = document.createElement('div'); row.className = 'history-item';
+          const left = document.createElement('strong'); left.textContent = item.product || 'Product review';
+          const right = document.createElement('span'); right.textContent = `${item.verdict} · ${item.rating}/100`;
+          row.append(left, right); list.appendChild(row);
+        });
+      } catch { list.textContent = 'History is unavailable in this browser.'; }
+    }
+    renderHistory();
+
+    function collectInputs() {
+      return {
+        store: selectedStore,
+        productUrl: $('productUrl').value.trim(),
+        productName: $('productName').value.trim(),
+        aiModel: $('aiModelSelect')?.value || 'qwen2.5:3b',
+        price: $('price').value.trim(),
+        budget: $('budget').value.trim(),
+        condition: $('condition').value,
+        currency: $('currency').value,
+        marketRegion: $('marketRegion').value.trim() || 'United States',
+        purpose: window.worthwiseLensPurpose || 'Give me a complete, balanced product evaluation.',
+        buyerStatement: '',
+        notes: '',
+        priorities: []
+      };
+    }
+
+    function renderQuestions(questions) {
+      const container = $('questionFields'); container.replaceChildren();
+      buyerQuestions = Array.isArray(questions) ? questions : [];
+      if (!buyerQuestions.length) {
+        const note = document.createElement('div'); note.className = 'notice'; note.textContent = 'You have provided enough information for the first research pass. You can start researching now.'; container.appendChild(note);
+        return;
+      }
+      buyerQuestions.forEach((q, index) => {
+        const wrap = document.createElement('div'); wrap.className = 'question-item';
+        const label = document.createElement('label'); label.textContent = q.question;
+        const why = document.createElement('small'); why.textContent = q.why_it_matters || 'Choose the answer that best describes your preference.';
+        const options = document.createElement('div'); options.className = 'question-options'; options.setAttribute('role', 'radiogroup'); options.setAttribute('aria-label', q.question);
+        const values = Array.isArray(q.options) ? q.options.filter(Boolean).map(x => String(x).trim()).filter((x, i, a) => x && a.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i && x.toLowerCase() !== 'n/a') : [];
+        const finalOptions = [...(values.length ? values : ['Very important', 'Somewhat important', 'Not important', 'Not sure']), 'N/A'];
+        finalOptions.forEach(value => {
+          const choice = document.createElement('label'); choice.className = 'answer-choice';
+          const input = document.createElement('input'); input.type = 'radio'; input.name = `buyerAnswer${index}`; input.value = value; input.dataset.question = q.question;
+          input.addEventListener('change', () => {
+            options.querySelectorAll('.answer-choice').forEach(el => el.classList.remove('selected'));
+            choice.classList.add('selected');
+          });
+          const text = document.createElement('span'); text.textContent = value;
+          choice.append(input, text); options.appendChild(choice);
+        });
+        const hint = document.createElement('small'); hint.className = 'question-hint'; hint.textContent = 'Choose one answer. Select N/A if the question does not apply.';
+        wrap.append(label, why, options, hint); container.appendChild(wrap);
+      });
+    }
+
+    function readyInputs() {
+      $('formError').classList.remove('show');
+      const data = collectInputs();
+      if (!data.productName && !selectedImage) { showError('Add a picture of the product (a screenshot of its store page works best), or type its name.'); return null; }
+      if (data.productUrl) { try { const u = new URL(data.productUrl); if (!['http:', 'https:'].includes(u.protocol)) throw new Error(); } catch { showError('Paste a valid product page URL starting with https://'); $('productUrl').focus(); return null; } }
+      if ((data.price && Number(data.price) < 0) || (data.budget && Number(data.budget) < 0)) { showError('Price and budget must be zero or higher.'); return null; }
+      return data;
+    }
+    // Main button: straight to research. No questions.
+    $('purchaseForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const data = readyInputs(); if (!data) return;
+      latestInputs = data;
+      $('questionPanel').hidden = true; buyerQuestions = []; $('questionFields').replaceChildren();
+      $('buyerStatement').value = '';
+      runResearch();
+    });
+    // Optional: personalize with questions (needs a typed name).
+    $('personalizeButton').addEventListener('click', async () => {
+      const data = readyInputs(); if (!data) return;
+      if (!data.productName) { showError('To personalize with questions, type the product name too. Or just press Research this product and let the picture do the work.'); return; }
+      latestInputs = data;
+      const button = $('personalizeButton'); button.disabled = true; button.textContent = 'Preparing questions…';
+      $('questionPanel').hidden = true;
+      showProgress('questions');
+      try {
+        const response = await fetch('/api/questions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'The buyer questions could not be prepared.');
+        $('readinessNote').textContent = result.readinessNote || 'Answer any questions that matter to you, or skip straight to research.';
+        renderQuestions(result.questions || []);
+        $('questionPanel').hidden = false;
+        $('questionPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (error) { showError(error.message); }
+      finally { stopProgress(); button.disabled = false; button.textContent = 'Personalize first (optional questions)'; }
+    });
+
+    async function runResearch() {
+      $('formError').classList.remove('show');
+      $('questionError').classList.remove('show');
+      if (!latestInputs) { showError('Add a picture or a product name first.'); return; }
+      const answers = [];
+      buyerQuestions.forEach((q, index) => {
+        const input = document.querySelector(`input[name="buyerAnswer${index}"]:checked`);
+        if (input && input.value.trim()) answers.push({ question: q.question, answer: input.value.trim() });
+      });
+      const buyerStatement = $('buyerStatement').value.trim();
+      // Personal notes and follow-up answers are optional; the product name is the only required input.
+      latestInputs.answers = answers;
+      latestInputs.buyerStatement = buyerStatement;
+      latestInputs.aiModel = $('aiModelSelect')?.value || latestInputs.aiModel || 'qwen2.5:3b';
+      const button = $('runResearchButton'); button.disabled = true; button.textContent = 'Researching…';
+      $('analyzeButton').disabled = true; $('analyzeButton').textContent = 'Researching…';
+      setEngine('ready', 'RESEARCHING PRODUCT');
+      showProgress('research');
+      try {
+        const response = await fetch('/api/analyze', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...latestInputs, imageBase64: selectedImage ? selectedImage.split(',')[1] : '' })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'The research could not be completed.');
+        const report = parseReport(data.content);
+        if (data.identified) {
+          const n = $('identifiedNote');
+          n.textContent = `Read from your picture: ${data.identified.productName}${data.identified.price ? ' · $' + data.identified.price : ''}${data.storeFocus ? ' · ' + data.storeFocus : ''}`;
+          n.classList.add('show');
+        }
+        renderReport(report, data.research || {}, { ...(data.timings || {}), modelLabel: data.modelLabel || data.model || '' });
+        setEngine('ready', 'LOCAL AI + WEB SEARCH READY');
+      } catch (error) {
+        showError(error.message); showQuestionError(error.message);
+        setEngine('ready', 'LOCAL AI READY · WEB SEARCH ISSUE');
+      } finally {
+        stopProgress();
+        button.disabled = false; button.innerHTML = 'Research and decide <span aria-hidden="true">→</span>';
+        $('analyzeButton').disabled = false; $('analyzeButton').innerHTML = 'Research this product <span aria-hidden="true">→</span>';
+      }
+    }
+    $('buyerStatement').addEventListener('input', () => { $('briefCount').textContent = `${$('buyerStatement').value.length.toLocaleString()} characters`; $('questionError').classList.remove('show'); });
+    $('runResearchButton').addEventListener('click', runResearch);
+    $('skipQuestionsButton').addEventListener('click', () => { $('buyerStatement').value = ''; runResearch(); });
+
+    $('newReview').addEventListener('click', () => {
+      $('report').classList.remove('show');
+      $('questionPanel').hidden = true; $('questionFields').replaceChildren(); $('buyerStatement').value = ''; $('briefCount').textContent = '0 characters'; $('questionError').classList.remove('show'); stopProgress(); buyerQuestions = [];
+      $('purchaseForm').reset();
+      selectedImage = null; latestReport = null; latestInputs = null; $('identifiedNote').classList.remove('show');
+      closeCamera();
+      $('photoInput').value = ''; $('previewImg').removeAttribute('src'); $('previewWrap').classList.remove('show');
+      document.querySelectorAll('#priorities .choice').forEach((button, index) => { button.classList.toggle('active', index === 0); button.setAttribute('aria-pressed', index === 0 ? 'true' : 'false'); });
+      $('analyze').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('copyReport').addEventListener('click', async () => {
+      if (!latestReport) return;
+      const r = latestReport;
+      const lines = [
+        `WORTHWISE PURCHASE REPORT`, `Product: ${r.product_identification || ''}`, `Personal fit: ${r.rating}/100`,
+        `Photo observations: ${Array.isArray(r.photo_observations) ? r.photo_observations.join('; ') : (r.photo_observations || '')}`, `Good: ${(r.good || []).join('; ')}`,
+        `Bad / watch-outs: ${(r.bad || []).join('; ')}`, `Budget: ${r.budget_analysis || ''}`,
+        `Fit: ${r.fit_analysis || ''}`, `Before buying: ${(r.what_to_check || []).join('; ')}`,
+        `FINAL VERDICT: ${r.verdict}`, `${r.verdict_reason || ''}`,
+        `Overview: ${r.overview || ''}`, `Customer feedback: ${r.customer_feedback_summary || ''}`, `Price research: ${r.price_research || ''}`, `Note: AI summary of accessible web sources; it may not include every review or listing. Source references are linked in the on-screen report.`
+      ];
+      try { await navigator.clipboard.writeText(lines.join('\n\n')); $('copyReport').textContent = 'Copied!'; setTimeout(() => $('copyReport').textContent = 'Copy report', 1500); }
+      catch { $('copyReport').textContent = 'Copy unavailable'; }
+    });
+  
+</script>
+</body>
+</html>
