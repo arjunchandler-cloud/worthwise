@@ -201,10 +201,11 @@ const GEMINI_KEY = () => String(process.env.GEMINI_API_KEY || '').trim();
 const GROQ_KEY = () => String(process.env.GROQ_API_KEY || '').trim();
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const GROQ_MODEL = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+const GROQ_VISION_MODEL = process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-27b';
 class BusyError extends Error { constructor(msg) { super(msg); this.busy = true; } }
 
 async function aiHealth() {
-  return { ollama: true, anyTextModelReady: Boolean(GEMINI_KEY() || GROQ_KEY()), visionModelReady: Boolean(GEMINI_KEY()),
+  return { ollama: true, anyTextModelReady: Boolean(GEMINI_KEY() || GROQ_KEY()), visionModelReady: Boolean(GEMINI_KEY() || GROQ_KEY()),
     availableTextModels: [], gemini: Boolean(GEMINI_KEY()), groq: Boolean(GROQ_KEY()) };
 }
 
@@ -235,9 +236,13 @@ async function callGemini(messages, o) {
   return text;
 }
 async function callGroq(messages, o) {
+  const hasImage = messages.some(m => m.images && m.images.length);
+  const converted = messages.map(m => (m.images && m.images.length)
+    ? { role: m.role, content: [{ type: 'text', text: m.content }, ...m.images.map(img => ({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${img}` } }))] }
+    : { role: m.role, content: m.content });
   const result = await postJson('https://api.groq.com/openai/v1/chat/completions',
     { Authorization: `Bearer ${GROQ_KEY()}` },
-    { model: GROQ_MODEL, messages: messages.map(m => ({ role: m.role, content: m.content })), response_format: { type: 'json_object' }, temperature: o.temperature ?? 0.2, max_tokens: 4096 }, o.timeout);
+    { model: hasImage ? GROQ_VISION_MODEL : GROQ_MODEL, messages: converted, response_format: { type: 'json_object' }, temperature: o.temperature ?? 0.2, max_tokens: 4096 }, o.timeout);
   const text = result?.choices?.[0]?.message?.content || '';
   if (!text) throw new Error('The backup AI returned an empty answer.');
   return text;
@@ -249,7 +254,7 @@ async function callOllama(messages, options = {}) {
   const hasImage = messages.some(m => m.images && m.images.length);
   const attempts = [];
   if (GEMINI_KEY()) attempts.push(['Gemini', () => callGemini(messages, { ...options, timeout })]);
-  if (GROQ_KEY() && !hasImage) attempts.push(['Groq', () => callGroq(messages, { ...options, timeout })]);
+  if (GROQ_KEY()) attempts.push(['Groq', () => callGroq(messages, { ...options, timeout })]);
   if (!attempts.length) throw new BusyError(hasImage ? 'Picture reading is unavailable right now. Please type the product name instead.' : 'The AI is not set up on this server yet.');
   let lastError;
   for (const [name, run] of attempts) {
