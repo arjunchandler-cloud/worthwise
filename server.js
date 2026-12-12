@@ -200,7 +200,8 @@ function normalizeBuyerData(data) {
 const GEMINI_KEY = () => String(process.env.GEMINI_API_KEY || '').trim();
 const GROQ_KEY = () => String(process.env.GROQ_API_KEY || '').trim();
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-const GROQ_MODEL = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+const GROQ_FALLBACK_MODELS = (process.env.GROQ_FALLBACK_MODELS || 'openai/gpt-oss-20b,qwen/qwen3.8-27b').split(',').map(x => x.trim()).filter(Boolean);
 const GROQ_VISION_MODEL = process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-27b';
 class BusyError extends Error { constructor(msg) { super(msg); this.busy = true; } }
 
@@ -235,17 +236,32 @@ async function callGemini(messages, o) {
   if (!text) throw new Error('The AI returned an empty answer.');
   return text;
 }
-async function callGroq(messages, o) {
+async function callGroqModel(model, messages, o) {
   const hasImage = messages.some(m => m.images && m.images.length);
   const converted = messages.map(m => (m.images && m.images.length)
     ? { role: m.role, content: [{ type: 'text', text: m.content }, ...m.images.map(img => ({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${img}` } }))] }
     : { role: m.role, content: m.content });
-  const result = await postJson('https://api.groq.com/openai/v1/chat/completions',
-    { Authorization: `Bearer ${GROQ_KEY()}` },
-    { model: hasImage ? GROQ_VISION_MODEL : GROQ_MODEL, messages: converted, response_format: { type: 'json_object' }, temperature: o.temperature ?? 0.2, max_tokens: 4096 }, o.timeout);
+  const body = { model, messages: converted, response_format: { type: 'json_object' }, temperature: o.temperature ?? 0.2, max_tokens: 8192 };
+  if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
+  const result = await postJson('https://api.groq.com/openai/v1/chat/completions', { Authorization: `Bearer ${GROQ_KEY()}` }, body, o.timeout);
   const text = result?.choices?.[0]?.message?.content || '';
   if (!text) throw new Error('The backup AI returned an empty answer.');
   return text;
+}
+// Tries the main Groq model, then fallbacks, so a retired model name cannot take the whole site down.
+async function callGroq(messages, o) {
+  const hasImage = messages.some(m => m.images && m.images.length);
+  const models = hasImage ? [GROQ_VISION_MODEL] : [GROQ_MODEL, ...GROQ_FALLBACK_MODELS];
+  let lastError;
+  for (const model of models) {
+    try { return await callGroqModel(model, messages, o); }
+    catch (error) {
+      lastError = error;
+      console.warn(`[WORTHWISE] Groq model ${model} failed: ${String(error.message || error).slice(0, 200)}`);
+      if (error.status === 429 || error.status === 401 || error.status === 403) break; // allowance or key problem: other models will not help
+    }
+  }
+  throw lastError;
 }
 
 // Same name and shape the rest of the app already uses.
