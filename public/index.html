@@ -112,7 +112,7 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
   <main>
     <section class="hero">
       <h1>Is it <em>worth</em> buying?</h1>
-      <p>Pick a store, snap the product, get a straight answer.</p>
+      <p>Pick a store, type the product, get a straight answer.</p>
     </section>
 
     <section id="analyze">
@@ -125,7 +125,13 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
           </div>
 
           <div class="field">
-            <p class="step-label"><b>2</b> Take a picture of the product</p>
+            <p class="step-label"><b>2</b> What are you buying?</p>
+            <input class="input" id="productName" name="productName" placeholder="e.g. Apple AirPods Pro 2, or Lenovo LOQ 15IRX9" autocomplete="off">
+            <small>Type the product name or model, exactly as the store shows it.</small>
+          </div>
+          <div hidden style="display:none" aria-hidden="true">
+          <div class="field">
+            
             <div class="upload" id="dropZone">
               <input id="photoInput" type="file" accept="image/*" capture="environment" aria-label="Take a photo or choose a product photo">
               <span class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
@@ -138,10 +144,11 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
             <div class="preview-wrap" id="previewWrap"><img class="preview-img" id="previewImg" alt="Your selected product photo"><div class="preview-meta"><span id="photoName">Photo selected</span><button class="text-button" id="removePhoto" type="button">Remove</button></div></div>
           </div>
 
+          </div>
+
           <details class="more">
-            <summary>No picture? Type it or add details</summary>
-            <div class="inner">
-              <div class="field" style="margin-top:12px"><label for="productName">Product name or model</label><input class="input" id="productName" name="productName" placeholder="e.g. Lenovo LOQ 15IRX9"></div>
+            <summary>More details (optional): price, budget, link</summary>
+            <div class="inner" style="padding-top:12px">
               <div class="field"><label for="productUrl">Product page link</label><input class="input" id="productUrl" name="productUrl" type="url" placeholder="https://..."></div>
               <div class="two-col">
                 <div class="field"><label for="price">Price you found</label><div class="money-wrap"><span>$</span><input class="input" id="price" name="price" type="number" min="0" step="0.01" placeholder="199"></div></div>
@@ -165,7 +172,7 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
           </details>
 
           <div class="button-row"><button class="primary" id="analyzeButton" type="submit">Research this product <span aria-hidden="true">→</span></button><button class="secondary" id="personalizeButton" type="button">Personalize first (optional)</button></div>
-          <p class="privacy">Product, store and link go to free web search. Pictures and notes are sent to a free AI service to write your report. Don't include personal details.</p>
+          <p class="privacy">Product, store and link go to free web search. Your notes are sent to a free AI service to write your report. Don't include personal details.</p>
           <div class="error" id="formError" role="alert"></div>
         </form>
 
@@ -190,7 +197,7 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
         </div>
       </div>
 
-      <div class="how"><div><b>01</b><span>Pick a store</span></div><div><b>02</b><span>Snap the product</span></div><div><b>03</b><span>Get your verdict</span></div></div>
+      <div class="how"><div><b>01</b><span>Pick a store</span></div><div><b>02</b><span>Type the product</span></div><div><b>03</b><span>Get your verdict</span></div></div>
 
       <section class="report" id="report" aria-live="polite">
         <div class="report-head"><h3>Your report</h3><div class="report-actions"><button class="secondary" id="copyReport" type="button">Copy</button><button class="secondary" id="newReview" type="button">New</button></div></div>
@@ -651,7 +658,7 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
     function readyInputs() {
       $('formError').classList.remove('show');
       const data = collectInputs();
-      if (!data.productName && !selectedImage) { showError('Add a picture of the product (a screenshot of its store page works best), or type its name.'); return null; }
+      if (!data.productName) { showError('Type the product name first.'); return null; }
       if (data.productUrl) { try { const u = new URL(data.productUrl); if (!['http:', 'https:'].includes(u.protocol)) throw new Error(); } catch { showError('Paste a valid product page URL starting with https://'); $('productUrl').focus(); return null; } }
       if ((data.price && Number(data.price) < 0) || (data.budget && Number(data.budget) < 0)) { showError('Price and budget must be zero or higher.'); return null; }
       return data;
@@ -688,7 +695,7 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
     async function runResearch() {
       $('formError').classList.remove('show');
       $('questionError').classList.remove('show');
-      if (!latestInputs) { showError('Add a picture or a product name first.'); return; }
+      if (!latestInputs) { showError('Type the product name first.'); return; }
       const answers = [];
       buyerQuestions.forEach((q, index) => {
         const input = document.querySelector(`input[name="buyerAnswer${index}"]:checked`);
