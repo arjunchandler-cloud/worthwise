@@ -1004,8 +1004,60 @@ const server = http.createServer(async (req, res) => {
     try { return send(res, 200, fs.readFileSync(path.join(PUBLIC_DIR, 'index.html')), 'text/html; charset=utf-8'); }
     catch { return send(res, 500, 'WORTHWISE page is missing. Please re-extract the project.', 'text/plain; charset=utf-8'); }
   }
+  if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, moneyConfig());
+  if (req.method === 'GET' && url.pathname === '/privacy') return send(res, 200, PRIVACY_HTML, 'text/html; charset=utf-8');
+  if (req.method === 'GET' && url.pathname === '/ads.txt') {
+    const client = moneyConfig().adsenseClient;
+    return send(res, 200, client ? `google.com, ${client.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n` : '', 'text/plain; charset=utf-8');
+  }
+  if (req.method === 'GET' && url.pathname === '/go') {
+    const target = affiliateLink(String(url.searchParams.get('store') || ''), String(url.searchParams.get('q') || '').slice(0, 200));
+    if (!target) return send(res, 400, { error: 'Unknown store.' });
+    res.writeHead(302, { Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer-when-downgrade' });
+    return res.end();
+  }
   return send(res, 404, { error: 'Not found' });
 });
+
+// ---------- Money: affiliate links + ads (all optional, set in Render > Environment) ----------
+// AFFILIATE_AMAZON_TAG   your Amazon Associates tag, like yourname-20
+// AFFILIATE_URL_WALMART / _TARGET / _BESTBUY / _COSTCO   your tracking link with {url} where the product link goes
+//                        (example: https://goto.walmart.com/c/123/456/789?u={url})
+// ADSENSE_CLIENT         like ca-pub-1234567890123456      ADSENSE_SLOT   your ad unit number
+const STORE_SEARCH = {
+  walmart: q => `https://www.walmart.com/search?q=${encodeURIComponent(q)}`,
+  amazon: q => `https://www.amazon.com/s?k=${encodeURIComponent(q)}`,
+  bestbuy: q => `https://www.bestbuy.com/site/searchpage.jsp?st=${encodeURIComponent(q)}`,
+  target: q => `https://www.target.com/s?searchTerm=${encodeURIComponent(q)}`,
+  costco: q => `https://www.costco.com/CatalogSearch?keyword=${encodeURIComponent(q)}`
+};
+function affiliateLink(storeId, query) {
+  const build = STORE_SEARCH[storeId];
+  if (!build) return null;
+  let target = build(query);
+  if (storeId === 'amazon') {
+    const tag = String(process.env.AFFILIATE_AMAZON_TAG || '').trim();
+    if (tag) target += `&tag=${encodeURIComponent(tag)}`;
+    return target;
+  }
+  const template = String(process.env[`AFFILIATE_URL_${storeId.toUpperCase()}`] || '').trim();
+  if (template.includes('{url}')) return template.replace('{url}', encodeURIComponent(target));
+  return target;
+}
+function moneyConfig() {
+  return {
+    adsenseClient: /^ca-pub-\d+$/.test(String(process.env.ADSENSE_CLIENT || '').trim()) ? String(process.env.ADSENSE_CLIENT).trim() : '',
+    adsenseSlot: /^\d+$/.test(String(process.env.ADSENSE_SLOT || '').trim()) ? String(process.env.ADSENSE_SLOT).trim() : '',
+    stores: STORES.map(x => ({ id: x.id, name: x.name })),
+    affiliatesOn: Boolean(String(process.env.AFFILIATE_AMAZON_TAG || '').trim() || STORES.some(x => String(process.env[`AFFILIATE_URL_${x.id.toUpperCase()}`] || '').includes('{url}')))
+  };
+}
+const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy — WorthWise</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 18px;background:#070b0e;color:#e8f1ee}a{color:#4be3b0}h1,h2{letter-spacing:-.02em}</style></head><body><h1>WorthWise Privacy and Disclosures</h1>
+<h2>What we collect</h2><p>WorthWise has no accounts. The product name, store and any notes you type are sent to web search services and to a free AI service to write your report. Please do not type personal details. Reports saved in "Recent reports" stay in your own browser.</p>
+<h2>Affiliate links</h2><p>Some "Buy" links are affiliate links. If you buy through them, WorthWise may earn a small commission at no extra cost to you. As an Amazon Associate, WorthWise may earn from qualifying purchases. Commissions do not change a report's verdict.</p>
+<h2>Ads and cookies</h2><p>WorthWise may show ads from Google AdSense. Google and its partners may use cookies to show ads based on your visits to this and other sites. You can manage this at <a href="https://adssettings.google.com" rel="noopener">adssettings.google.com</a>.</p>
+<h2>Accuracy</h2><p>Reports are AI summaries of web pages and can be wrong or out of date. Check prices and details with the store before you buy.</p>
+<p><a href="/">Back to WorthWise</a></p></body></html>`;
 
 function getPrivateLanAddresses() {
   const interfaces = require('node:os').networkInterfaces();

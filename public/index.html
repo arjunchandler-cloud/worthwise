@@ -97,6 +97,12 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
 /* camera */
 .camera-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.75)}.camera-modal[hidden]{display:none}.camera-card{width:min(560px,100%);padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.camera-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.camera-video{width:100%;border-radius:14px;background:#000}.camera-controls{margin-top:12px}
 @media(max-width:560px){.shell{width:calc(100% - 24px)}.panel{padding:16px;border-radius:20px}.store-grid{grid-template-columns:repeat(3,1fr)}.engine-pill{display:none}.how{grid-template-columns:1fr}.two-col{grid-template-columns:1fr 1fr}.question-options{grid-template-columns:1fr}.report-top{grid-template-columns:1fr}.report-grid{grid-template-columns:1fr}.report-head{flex-direction:column;align-items:flex-start}.hero{padding-top:18px}}
+
+.ad-slot{display:none;margin:18px 0;min-height:90px;text-align:center}.ad-slot.on{display:block}
+.buy-card{padding:18px;margin:0 0 12px;border:1px solid rgba(75,227,176,.3);border-radius:18px;background:var(--gw)}.buy-card h4{margin:0 0 10px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
+.buy-row{display:flex;flex-wrap:wrap;gap:8px}.buy-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:800;font-size:.85rem;text-decoration:none;transition:.15s}.buy-btn:hover{border-color:var(--g)}.buy-btn.main{background:linear-gradient(135deg,#86f3cf,#22c597);color:#042a1f;border:0}
+.buy-note{margin:10px 0 0;color:var(--soft);font-size:.7rem}
+footer a{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -197,6 +203,7 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
         </div>
       </div>
 
+      <div class="ad-slot" id="adTop"></div>
       <div class="how"><div><b>01</b><span>Pick a store</span></div><div><b>02</b><span>Type the product</span></div><div><b>03</b><span>Get your verdict</span></div></div>
 
       <section class="report" id="report" aria-live="polite">
@@ -224,6 +231,8 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
         <article class="report-card"><h4>Compare with</h4><ul id="alternativesList"></ul></article>
         <article class="report-card"><h4>Check before you buy</h4><ul id="checkList"></ul></article>
         <article class="report-card"><h4>Evidence limits</h4><p id="evidenceLimits"></p></article>
+        <div class="buy-card" id="buyCard" hidden><h4>Where to buy</h4><div class="buy-row" id="buyRow"></div><p class="buy-note">Some links are affiliate links: if you buy, WorthWise may earn a small commission at no extra cost to you. It never changes the verdict.</p></div>
+        <div class="ad-slot" id="adReport"></div>
         <p class="report-footnote">Numbered links open the sources. WorthWise summarizes what it could access; it can miss reviews and listings change.</p>
       </section>
 
@@ -232,7 +241,7 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
       
     </section>
   </main>
-  <footer>© WorthWise · Independent buying intelligence</footer>
+  <footer>© WorthWise · Independent buying intelligence · <a href="/privacy">Privacy and disclosures</a></footer>
 </div>
 
 <div class="camera-modal" id="cameraModal" hidden role="dialog" aria-modal="true" aria-label="Take a product photo">
@@ -545,6 +554,47 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
       $('progressBox').classList.remove('show');
     }
     function normalizeVerdict(value) { return String(value || '').toUpperCase().includes('WORTH IT') && !String(value || '').toUpperCase().includes('NOT') ? 'WORTH IT' : 'NOT WORTH IT'; }
+    let moneyConfig = { adsenseClient: '', adsenseSlot: '', stores: [] };
+    function renderBuy() {
+      const name = latestInputs && latestInputs.productName;
+      const card = $('buyCard'); const row = $('buyRow');
+      if (!name || !card) return;
+      row.replaceChildren();
+      const chosen = latestInputs.store || '';
+      const stores = [...(moneyConfig.stores || [])].sort((a, b) => (b.id === chosen) - (a.id === chosen));
+      stores.forEach(st => {
+        const a = document.createElement('a');
+        a.className = 'buy-btn' + (st.id === chosen ? ' main' : '');
+        a.href = `/go?store=${encodeURIComponent(st.id)}&q=${encodeURIComponent(name)}`;
+        a.target = '_blank'; a.rel = 'sponsored noopener nofollow';
+        a.textContent = `Find at ${st.name}`;
+        row.appendChild(a);
+      });
+      card.hidden = !stores.length;
+    }
+    async function loadMoney() {
+      try {
+        moneyConfig = await (await fetch('/api/config')).json();
+        if (moneyConfig.adsenseClient && moneyConfig.adsenseSlot) {
+          const s = document.createElement('script');
+          s.async = true; s.crossOrigin = 'anonymous';
+          s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(moneyConfig.adsenseClient)}`;
+          document.head.appendChild(s);
+          ['adTop', 'adReport'].forEach(id => {
+            const box = $(id); if (!box) return;
+            const ins = document.createElement('ins');
+            ins.className = 'adsbygoogle'; ins.style.display = 'block';
+            ins.setAttribute('data-ad-client', moneyConfig.adsenseClient);
+            ins.setAttribute('data-ad-slot', moneyConfig.adsenseSlot);
+            ins.setAttribute('data-ad-format', 'auto'); ins.setAttribute('data-full-width-responsive', 'true');
+            box.appendChild(ins); box.classList.add('on');
+            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+          });
+        }
+      } catch {}
+    }
+    loadMoney();
+
     function renderReport(report, research = {}, timings = {}) {
       researchSources = Array.isArray(research.sources) ? research.sources : [];
       const score = Math.max(0, Math.min(100, Number(report.rating) || 0));
@@ -579,6 +629,7 @@ footer{padding:26px 0;text-align:center;color:var(--soft);font-size:.72rem}
       $('scoreRing').style.setProperty('--score-angle', `${score * 3.6}deg`);
       $('verdictWord').textContent = verdict;
       $('verdictWord').className = `verdict-word ${verdict === 'WORTH IT' ? 'good' : 'bad'}`;
+      renderBuy();
       $('report').classList.add('show');
       $('report').scrollIntoView({ behavior: 'smooth', block: 'start' });
       latestReport = { ...report, rating: score, verdict, createdAt: new Date().toISOString(), inputs: latestInputs };
